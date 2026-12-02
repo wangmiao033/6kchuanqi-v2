@@ -2,12 +2,13 @@ import { randomUUID, sign } from 'node:crypto';
 import { next, rewrite, waitUntil } from '@vercel/functions';
 
 const official = 'yszt.dxyx6888.com';
+const qrSite = 'cqyszt.hnchpower.cn';
 const collector = 'https://hufu-admin.hnchpower.cn/cq-admin/index.php?s=/data/adanalyse/website_event';
 const currentApk = '/yszt-0.1.17.apk';
 const versionedApks = new Set(['/yszt-0.1.16.apk', currentApk]);
 
 export function trafficEvent(request, url) {
-  if (url.hostname !== official || request.method !== 'GET') return null;
+  if ((url.hostname !== official && url.hostname !== qrSite) || request.method !== 'GET') return null;
   const purpose = request.headers.get('sec-purpose') || request.headers.get('purpose') || '';
   const agent = request.headers.get('user-agent') || '';
   if (/prefetch|prerender/i.test(purpose) || /bot|crawler|spider|preview|curl\/|wget\//i.test(agent)) return null;
@@ -22,7 +23,10 @@ export function trafficEvent(request, url) {
   }
   if (!action) return null;
   const tag = url.searchParams.get('src');
-  const source = tag === 'dxyx_launch' || tag === 'qa' ? tag : 'untagged';
+  let source = 'untagged';
+  if (tag === 'qa') source = tag;
+  else if (url.hostname === qrSite) source = tag === 'cqyszt_qr' ? tag : 'cqyszt_untagged';
+  else if (tag === 'dxyx_launch') source = tag;
   return { id: randomUUID().replaceAll('-', ''), time: Math.floor(Date.now() / 1000), source, action };
 }
 

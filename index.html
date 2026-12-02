@@ -74,7 +74,7 @@
   <script>
     (function () {
       var source = new URLSearchParams(location.search).get("src");
-      if (source !== "dxyx_launch" && source !== "qa") return;
+      if (source !== "dxyx_launch" && source !== "cqyszt_qr" && source !== "qa") return;
       document.querySelectorAll('a[href="go.html"]').forEach(function (link) {
         var target = new URL(link.href);
         target.searchParams.set("src", source);
